@@ -1,0 +1,158 @@
+[
+    {
+        "id": "f2b39d523423e915",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "18af9b8e3c0d62e1",
+        "type": "mqtt in",
+        "z": "f2b39d523423e915",
+        "name": "",
+        "topic": "sala/notificacoes",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "68cf6beaabce1545",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 240,
+        "y": 260,
+        "wires": [
+            [
+                "afc0a1508461131e"
+            ]
+        ]
+    },
+    {
+        "id": "afc0a1508461131e",
+        "type": "function",
+        "z": "f2b39d523423e915",
+        "name": "function 1",
+        "func": "// ===== CONFIGURAÇÃO (só edite esta parte) =====\n\n// Quem pode receber: nome → chat ID\nconst contatos = {\n    carlos: 9260155807\n};\n\n// Código publicado no tópico → mensagem e destinatários\nconst alertas = {\n    \"1\": { texto: \"Gesto 1 detectado\",        para: [\"carlos\"]},\n    \"2\": { texto: \"Gesto 2 detectado\",    para: [\"carlos\"]},\n    \"3\": { texto: \"Gesto 3 detectado\", para: [\"carlos\"]},\n};\n\n// ===============================================\n\nconst cod = String(msg.payload).trim();\nconst alerta = alertas[cod];\n\nif (!alerta) {\n    node.warn(\"Código desconhecido: '\" + cod + \"'\");\n    return null;\n}\n\nconst saida = [];\nfor (const nome of alerta.para) {\n    const chatId = contatos[nome];\n    if (chatId === undefined) {\n        node.warn(\"Contato '\" + nome + \"' não existe em 'contatos'\");\n        continue;\n    }\n    saida.push({\n        payload: { chatId: chatId, type: \"message\", content: alerta.texto }\n    });\n}\n\nif (saida.length === 0) return null;\nreturn [saida];   // array dentro do array: uma mensagem por destinatário",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 260,
+        "wires": [
+            [
+                "5dc7492473194e92"
+            ]
+        ]
+    },
+    {
+        "id": "5dc7492473194e92",
+        "type": "telegram sender",
+        "z": "f2b39d523423e915",
+        "name": "",
+        "bot": "d307bc3d2baa8c00",
+        "haserroroutput": false,
+        "outputs": 1,
+        "x": 610,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "db8e03b1d9f4b381",
+        "type": "aedes broker",
+        "z": "f2b39d523423e915",
+        "name": "",
+        "mqtt_port": 1883,
+        "mqtt_ws_bind": "port",
+        "mqtt_ws_port": "",
+        "mqtt_ws_path": "",
+        "cert": "",
+        "key": "",
+        "ca": "",
+        "certname": "",
+        "keyname": "",
+        "caname": "",
+        "persistence_bind": "memory",
+        "dburl": "",
+        "persist_to_file": false,
+        "usetls": false,
+        "x": 130,
+        "y": 140,
+        "wires": [
+            [],
+            []
+        ]
+    },
+    {
+        "id": "68cf6beaabce1545",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "localhost",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "d307bc3d2baa8c00",
+        "type": "telegram bot",
+        "botname": "ESPTEST",
+        "usernames": "",
+        "chatids": "",
+        "baseapiurl": "",
+        "testenvironment": false,
+        "updatemode": "polling",
+        "pollinterval": 300,
+        "usesocks": false,
+        "sockshost": "",
+        "socksprotocol": "socks5",
+        "socksport": 6667,
+        "socksusername": "anonymous",
+        "sockspassword": "",
+        "bothost": "",
+        "botpath": "",
+        "localbothost": "0.0.0.0",
+        "localbotport": 8443,
+        "publicbotport": 8443,
+        "privatekey": "",
+        "certificate": "",
+        "useselfsignedcertificate": false,
+        "sslterminated": false,
+        "verboselogging": false
+    },
+    {
+        "id": "7a27f042c56f7a0a",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-telegrambot": "19.0.5",
+            "node-red-contrib-aedes": "1.4.1"
+        }
+    }
+]
